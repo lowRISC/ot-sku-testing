@@ -27,6 +27,13 @@ jobs:
     # The cross-ci mechanism checks the origin of the request, only ot-sku is allowed.
     if: github.repository == 'lowRISC/ot-sku'
     steps:
+      - name: Dump GitHub context
+        env:
+          GITHUB_CONTEXT: ${{ toJson(github) }}
+        run: echo "$GITHUB_CONTEXT"
+      - name: Debug
+        run: |
+          echo "${{ github.workflow }}-${{ github.ref }}"
       # Trigger a cross-repo CI run on the ot-sku-testing repository. The repository will then create a branch
       # which will match exactly the SHA of this push/pull_request. It will then trigger a workflow dispatch
       # of the test-release.yml in this repository.
