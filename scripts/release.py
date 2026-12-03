@@ -11,7 +11,6 @@ import re
 import subprocess
 import sys
 import tempfile
-from urllib.parse import (urlparse, unquote_plus, parse_qsl)
 from pathlib import Path
 
 
@@ -65,17 +64,12 @@ def parse_json(pargs, asset_msg, json_str):
         sys.exit(1)
 
 
-def check_urls_match(a, b):
-    """ Check two URL strings point to the same resource. """
-
-    a_ = urlparse(a)
-    b_ = urlparse(b)
-
-    return (a_.scheme == b_.scheme and
-            a_.netloc.lower() == b_.netloc.lower() and
-            unquote_plus(a_.path).strip('/') == unquote_plus(b_.path).strip('/') and
-            set(parse_qsl(a_.query)) == set(parse_qsl(b_.query))
-            )
+def check_digests_match(a, b):
+    """ Check two digest strings are indentical.
+        We expect them in the format HASH:DIGEST and do
+        not individually validate the hash algs match.
+    """
+    return a.strip().lower() == b.strip().lower()
 
 
 def read_extension_bzl(pargs, extension_bzl):
@@ -302,11 +296,12 @@ def get_release_asset_info(pargs, release_info, asset_names, allow_no_match=Fals
 
 
 def decode_github_integrity(digest):
-    # FIXME The digest format of Github does not seem to be documented.
+    # The digest format of Github does not seem to be documented.
     # Experimentally, it seems to be 'sha256:<hash>'
+    # We store the hash name along with the digest in the same format
     assert digest.startswith('sha256:'), 'release asset digest does not use SHA256'
     return {
-        'sha256': digest.removeprefix('sha256:')
+        'digest': digest
     }
 
 
@@ -422,15 +417,13 @@ def verify_archives_in_artefacts(pargs, release_info_json_dict, presign_release_
     # For every and any asset entry in `needed_asset_info' there should be a matching entry in
     # _ARCHIVES with the same key, given that we asked for only those assets actually
     # placed into the release presign bundle.
-    # We then need to confirm that in ALL cases the URLs match. If any do not match,
-    # there is a problem.
-    # Note that in `needed_asset_info` the field required is `browser_download_url`
-    # since the url is for the github REST API.
+    # We then need to confirm that in all cases the entries match, which we do by comparing
+    # the digests. If any do not match then there is a problem.
 
     # Check here for exceptions which could occur on mismatch in keys or lack of assets
     # (if other flows went wrong).
     try:
-        if all(check_urls_match(curr_archives[k]["url"], v["browser_download_url"])
+        if all(check_digests_match(curr_archives[k]["digest"], v["digest"])
                for k, v in needed_asset_info.items()
                ):
             return
@@ -569,7 +562,7 @@ def create_postsign_release(pargs):
         cwd=pargs.ot_repo,
     )
 
-    # Veirfy that the checked out ARCHIVES URLs link to the presign release assets
+    # Verify that the checked out ARCHIVES URLs link to the presign release assets
     verify_archives_in_artefacts(pargs, release_info, presign_release_info)
 
     # Release all artifacts which were requested and for which a pre-sign release was done.
