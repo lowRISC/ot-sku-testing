@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
-
+from urllib.parse import (urlparse, unquote_plus, parse_qsl)
 from pathlib import Path
 
 
@@ -65,7 +65,22 @@ def parse_json(pargs, asset_msg, json_str):
         sys.exit(1)
 
 
-def modify_extension_bzl(pargs, extension_bzl, archives):
+def check_urls_match(a, b):
+    """ Check two URL strings point to the same resource. """
+
+    a_ = urlparse(a)
+    b_ = urlparse(b)
+
+    return (a_.scheme == b_.scheme and
+            a_.netloc.lower() == b_.netloc.lower() and
+            unquote_plus(a_.path).strip('/') == unquote_plus(b_.path).strip('/') and
+            set(parse_qsl(a_.query)) == set(parse_qsl(b_.query))
+            )
+
+
+def read_extension_bzl(pargs, extension_bzl):
+
+    # Parse given extension.bzl using AST and return tuple of (the object, _ARCHIVES statement)
     extension_ast = ast.parse(extension_bzl)
     # Look for an assignment to '_ARCHIVES'
     archives_assign = None
@@ -78,13 +93,13 @@ def modify_extension_bzl(pargs, extension_bzl, archives):
 
     # Evaluate the original dictionary.
     if not isinstance(archives_assign.value, ast.Dict):
-        print_error("Cannot update _ARCHIVES in extension.bzl: a dictionary was expected")
+        print_error("Cannot process _ARCHIVES in extension.bzl: a dictionary was expected")
         sys.exit(1)
     # Note that `literal_eval` is safe, it will not execute any python code. The downside
     # is that it only works for constants expressions but we know this is the case since
     # the content of _ARCHIVES was generated in the presign step.
     try:
-        old_archives = ast.literal_eval(archives_assign.value)
+        return ast.literal_eval(archives_assign.value), archives_assign
     except Exception as e:
         print_error(pargs, "cannot parse _ARCHIVES in extension.bzl")
         print_group(pargs, "error", e)
@@ -94,8 +109,12 @@ def modify_extension_bzl(pargs, extension_bzl, archives):
         )
         sys.exit(1)
 
-    # Keep old entries and just overwrite the ones of interest.
-    archives = old_archives | archives
+
+def modify_extension_bzl(pargs, extension_bzl, archives):
+
+    # Parse existing entries and then just overwrite the ones of interest.
+    curr_archives, archives_assign = read_extension_bzl(pargs, extension_bzl)
+    archives = curr_archives | archives
 
     # Use the AST info to remove the old assignment and create a new one.
     extension_bzl = extension_bzl.splitlines(True)
@@ -195,6 +214,15 @@ def get_file_content(pargs, ref, filename):
          f"repos/{pargs.release_repo}/contents/{filename}?ref={ref}"],
     ).decode('utf-8')
     return parse_json(pargs, "file info", file_info)
+
+
+def get_file_content_on_current_checkout(pargs, filename):
+    return run_or_exit(
+        pargs,
+        f"cannot retrieve the content of {filename}",
+        ["git", "show", f"HEAD:{filename}"],
+        cwd=pargs.ot_sku_repo,
+    ).decode('utf-8').strip()
 
 
 def push_commit(pargs, branch_name, commit_msg, file_info, content):
@@ -359,6 +387,63 @@ def run_buildifier_on(pargs, file_content):
         return f.read()
 
 
+def verify_archives_in_artefacts(pargs, release_info_json_dict, presign_release_info):
+    """
+        verify that needed entries in _ARCHIVES have same URL as the presign assets.
+        @param pargs: Command line arguments
+        @param release_info_json_dict: Releae info dictionary from release_info.json
+        @param presign_release_info: Info from the presign artefact release bundle
+        @return True if all match, False if not
+    """
+    # First load _ARCHIVES oject from extension.bzl file in the current checkout
+    curr_extension_bzl_content = \
+        get_file_content_on_current_checkout(pargs, "extension.bzl")
+
+    # Grab the _ARCHIVES object from the extension.bzl file.
+    curr_archives, _ = read_extension_bzl(pargs, curr_extension_bzl_content)
+
+    # Figure out what artifacts we are interested in
+    presign_artefact_names = release_info_json_dict['release_artifacts']
+
+    # Build the dict we need to present to get_release_asset_info()
+    asset_infos = {f"presign_{artname}": (f"presign_{artname}", [".tar.xz"])
+                   for artname in presign_artefact_names}
+
+    needed_asset_info = get_release_asset_info(
+        pargs, presign_release_info,
+        asset_infos
+    )
+
+    # Sanity check for no assets (which is probably incorrect but we can't check them here)
+    if not needed_asset_info:
+        print_warning("No presign assets in presign release - cannot check against codebase")
+        return
+
+    # For every and any asset entry in `needed_asset_info' there should be a matching entry in
+    # _ARCHIVES with the same key, given that we asked for only those assets actually
+    # placed into the release presign bundle.
+    # We then need to confirm that in ALL cases the URLs match. If any do not match,
+    # there is a problem.
+    # Note that in `needed_asset_info` the field required is `browser_download_url`
+    # since the url is for the github REST API.
+
+    # Check here for exceptions which could occur on mismatch in keys or lack of assets
+    # (if other flows went wrong).
+    try:
+        if all(check_urls_match(curr_archives[k]["url"], v["browser_download_url"])
+               for k, v in needed_asset_info.items()
+               ):
+            return
+        # else things failed, so exit out the script...
+        print_error(pargs, "All presign assets do NOT match ARCHIVES; codebase out of sync")
+
+    except KeyError as e:
+        print_error(pargs, "Structure of repository codebase or release assets is corrupt")
+        print_group(pargs, "stderr", e)
+
+    sys.exit(1)
+
+
 def create_presign_release(pargs):
     artifact_labels = [
         ARTIFACTS[art]["presign_label"]
@@ -483,6 +568,9 @@ def create_postsign_release(pargs):
         ["git", "checkout", release_info["ot_head"]],
         cwd=pargs.ot_repo,
     )
+
+    # Veirfy that the checked out ARCHIVES URLs link to the presign release assets
+    verify_archives_in_artefacts(pargs, release_info, presign_release_info)
 
     # Release all artifacts which were requested and for which a pre-sign release was done.
     release_artifacts = [
