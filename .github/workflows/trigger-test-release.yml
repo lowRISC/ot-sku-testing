@@ -60,22 +60,24 @@ jobs:
       # Used to trigger the test release flow.
       actions: write
     steps:
+      - name: Checkout ot-sku-testing
+        uses: actions/checkout@v6
+        with:
+          # We need a special token which has the `workflows` permission because pushing a branch
+          # can change some workflows and the `contents: write` permission is insufficient.
+          token: ${{ secrets.RELEASE_TOKEN }}
+
       - name: Sync testing branch
-        env:
-          # We need a token with sufficient privilege to create a branch. The release token has such power.
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
-          # Create a branch which matches with the sha of the requesting commit (from the ot-sku repository).
-          # It should be noted that this works because this workflow is triggered from ot-sku and
-          # this repository is a *fork* of ot-sku. Hence, any commit SHA of ot-sku is also a valid
-          # commit SHA in this repository.
-          gh api \
-            --method POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2026-03-10" \
-            "/repos/${{ github.repository }}/git/refs" \
-            -f "ref=refs/heads/${{ inputs.testing_branch }}" \
-            -f 'sha=${{ inputs.merge_sha }}'
+          # Add the requested repository as a remote.
+          git remote add request_repo "https://github.com/${{ inputs.repository }}.git"
+          # Fetch the requested SHA.
+          git fetch request_repo "${{ inputs.merge_sha }}"
+          # Create a branch from that SHA.
+          git checkout -b "${{ inputs.testing_branch }}" "${{ inputs.merge_sha }}"
+          # Push that branch.
+          git push --set-upstream origin "${{ inputs.testing_branch }}"
+
       - name: Trigger test release workflow on the testing branch
         id: trigger
         env:
