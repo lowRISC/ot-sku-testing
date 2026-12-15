@@ -2,7 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//:defs.bzl", "print_json_test")
+load("//:defs.bzl", "check_skus_rule", "print_json_test")
 
 EXT_EARLGREY_OTP_CFGS = {
     "ot01": "@provisioning_exts//open/otp/ot01:ot01_otp_consts",
@@ -111,7 +111,7 @@ def standard_sku(name, cfg):
     has_binaries = cfg.get("has_binaries", True)
 
     config = {
-        "offline": True,
+        "offline": False,
         "signature_prefix": "@provisioning_exts//open/signatures/perso",
     }
     if has_binaries:
@@ -160,6 +160,12 @@ EXT_EXEC_ENV_SILICON_ROM_EXT = {
 
 def print_skus(name):
     print_json_test(
+        name = name,
+        json = json.encode(EXT_EARLGREY_SKUS),
+    )
+
+def check_skus(name):
+    check_skus_rule(
         name = name,
         json = json.encode(EXT_EARLGREY_SKUS),
     )
