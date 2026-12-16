@@ -41,13 +41,13 @@ _ARCHIVES = {
         },
     },
     "fake_do_not_use": {
-        "presign_perso": {
-            "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/PRESIGN_RELEASE_OT-SKU-TEST-RELEASE-49690602277-RUN-1/presign_perso_fake_do_not_use.tar.xz",
-            "digest": "sha256:f201ae597a1c907f9348014854f99f56d3f7d1db51afdbb14bd4fe7852089d72",
+        "perso_release": {
+            "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/FINAL_RELEASE_OT-SKU-TEST-RELEASE-49690602277-RUN-1/perso_release_fake_do_not_use.tar.xz",
+            "digest": "sha256:20746e0d57988fe4d52d0533ae4e126eb99bf435646eee52104891cbf9e9c84c",
         },
-        "presign_rom_ext": {
-            "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/PRESIGN_RELEASE_OT-SKU-TEST-RELEASE-49690602277-RUN-1/presign_rom_ext_fake_do_not_use.tar.xz",
-            "digest": "sha256:67b013e0109df3dc7c053185d2e45da0824f236094ae36a459d30f43ce5edf23",
+        "rom_ext_release": {
+            "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/FINAL_RELEASE_OT-SKU-TEST-RELEASE-49690602277-RUN-1/rom_ext_release_fake_do_not_use.tar.xz",
+            "digest": "sha256:86fbebaf3ec310412ebb67cf1b39e580b4759837eceb008625ea61ba3b0fcb7f",
         },
     },
 }
