@@ -2,11 +2,20 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+# This workflow is designed to automatically update the pre-sign-release.yml workflow
+# file with the correct list of SKUs as defined in the codebase.
+# This triggers on a push to main or a PR into the upstream remote but (once this is
+# available on main) you should be able to run it on your branch locally if required.
+#
+# Required tools: python3, yq, bazelisk, gh CLI, git. All are available in a standard
+# github Ubuntu 22.04 distro.
+
 name: Populate SKUs list
 on:
   push:
-    branches:
-      - testing_multi_sku
+    branches: ["main"]
+  pull_request:
+    branches: ["*"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,6 +37,8 @@ jobs:
       
       - name: Update SKUs in YAML
         env:
+          # WORKFLOW_PAT must be a secret with push permissions this is
+          # necessary as we need to modify a YAML in .github/workflows.
           GH_TOKEN: ${{ secrets.WORKFLOW_PAT }}
         run: |
           ot-sku/scripts/update_skus_option.py \
