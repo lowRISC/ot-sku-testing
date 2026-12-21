@@ -7,9 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       sku:
-        description: SKU to release ("ot01", "fake_do_not_use", custom)
+        description: SKU to release
         required: true
-        type: string
+        type: choice
+        options:
+          - ot01
+          - fake_do_not_use
       release_tag:
         description: GitHub release tag
         required: true
