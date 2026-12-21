@@ -44,7 +44,6 @@ _check_skus_json = rule(
 )
 
 def check_skus_rule(name, json):
-    
     # Generate the JSON file locally
     json_target = name + "_json"
     _check_skus_json(
@@ -60,3 +59,23 @@ def check_skus_rule(name, json):
         data = [":" + json_target],
         args = ["$(location :" + json_target + ")"],
     )
+
+def _print_line(ctx):
+    text_file = ctx.actions.declare_file(ctx.label.name + ".txt")
+    ctx.actions.write(text_file, ctx.attr.text)
+    executable = ctx.actions.declare_file(ctx.label.name + ".sh")
+    ctx.actions.write(executable, """#!/bin/sh
+cat "{}"
+""".format(text_file.short_path), is_executable = True)
+    return [DefaultInfo(executable = executable, runfiles = ctx.runfiles(files = [text_file]))]
+
+print_line = rule(
+    implementation = _print_line,
+    attrs = {
+        "text": attr.string(
+            doc = "Line to print",
+            mandatory = True,
+        ),
+    },
+    executable = True,
+)
