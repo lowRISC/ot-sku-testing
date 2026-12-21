@@ -132,10 +132,11 @@ def get_common_args():
     parser.add_argument(
         '--bazel-bin',
         default="bazelisk",
-        dest="bazelisk",
+        dest="bazel_in_ot_sku",
         type=Path,
         help="path to the bazel/bazelisk binary to be used in the ot-sku repository " +
-        "(default is bazelisk, do NOT use OT bazelisk.sh!)",
+                "e.g for local buildifier (default is bazelisk, do NOT use OT bazelisk.sh " +
+                "which is only used in opentitan repository!)",
     )
     parser.add_argument(
         '--ot-sku-repo',

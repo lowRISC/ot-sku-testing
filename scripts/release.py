@@ -303,7 +303,7 @@ def run_buildifier_on(pargs, file_content):
         run_or_exit(
             pargs,
             "cannot format file using buildifier",
-            [pargs.bazel_bin, "run", "--",
+            [pargs.bazel_in_ot_sku, "run", "--",
              "@buildifier_prebuilt//:buildifier",
              f.name],
             cwd=pargs.ot_sku_repo,
@@ -699,7 +699,8 @@ def main(argv):
         print_error(args, f"{args.ot_sku_repo} does not seem to point to the opentitan repository")
         sys.exit(1)
 
-    # Options to use when running bazel
+    # Options to use when running bazel from opentitan repo
+    # When running with installed bazelisk, use `args.bazel_in_ot_sku`
     args.bazelisk = args.ot_repo / 'bazelisk.sh'
     args.bazel_opts = [
         f"--override_module=ot_provisioning_exts={args.ot_sku_repo}",

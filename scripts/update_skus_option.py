@@ -96,15 +96,16 @@ def main(argv):
     repo_info = parse_json(args, "repository info", repo_info)
     args.release_repo = repo_info["nameWithOwner"]
 
-    # Options to use when running bazel.  We will run from this repo.
-    if not args.bazelisk:
-        args.bazelisk = args.ot_sku_repo / 'bazelisk.sh'
+    # Options to use when running bazel in this repo (ot-sku).
+    # If not defined, attempt to fall back to bazelisk.sh.
+    if not args.bazel_in_ot_sku:
+        args.bazel_in_ot_sku = args.ot_sku_repo / 'bazelisk.sh'
 
     args.bazel_opts = []
 
     # Run bazel command to gather names of all SKUs defined in this repo
     skus_list = run_or_exit(args, "cannot deduce names of SKUs", [
-        args.bazelisk, "run"] + args.bazel_opts + [GET_SKUS_TARGET],
+        args.bazel_in_ot_sku, "run"] + args.bazel_opts + [GET_SKUS_TARGET],
         cwd=args.ot_sku_repo,
     )
 
