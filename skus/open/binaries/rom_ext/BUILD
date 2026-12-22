@@ -2,20 +2,33 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("@lowrisc_opentitan//rules/opentitan:cc.bzl", "exec_env_filegroup")
-load("@lowrisc_opentitan//rules:files.bzl", "copy_files")
 load("@lowrisc_opentitan//rules:signing.bzl", "signature_test")
+load("@lowrisc_opentitan//rules/opentitan:cc.bzl", "exec_env_filegroup")
 load("@provisioning_exts//:cfg.bzl", "STANDARD_SKUS")
 
 package(default_visibility = ["//visibility:public"])
+
+ROM_EXT_BINARY_PREFIX = "rom_ext_dice_x509_prod_slot_virtual"
 
 [
     signature_test(
         name = "signature_test_{}".format(sku),
         srcs = [
-            "@provisioning_exts_extra//rom_ext_release:rom_ext_dice_x509_prod_slot_virtual_fpga_cw310.signed.bin",
-            "@provisioning_exts_extra//rom_ext_release:rom_ext_dice_x509_prod_slot_virtual_fpga_cw340.signed.bin",
-            "@provisioning_exts_extra//rom_ext_release:rom_ext_dice_x509_prod_slot_virtual_silicon_creator.signed.bin",
+            "@provisioning_exts_extra//rom_ext_release_{}:{}_{}_fpga_cw310.signed.bin".format(
+                sku,
+                ROM_EXT_BINARY_PREFIX,
+                sku,
+            ),
+            "@provisioning_exts_extra//rom_ext_release_{}:{}_{}_fpga_cw340.signed.bin".format(
+                sku,
+                ROM_EXT_BINARY_PREFIX,
+                sku,
+            ),
+            "@provisioning_exts_extra//rom_ext_release_{}:{}_{}_silicon_creator.signed.bin".format(
+                sku,
+                ROM_EXT_BINARY_PREFIX,
+                sku,
+            ),
         ],
         ecdsa_key = cfg["sku"]["ecdsa_key"],
         spx_key = cfg["sku"]["spx_key"],
@@ -38,12 +51,24 @@ package(default_visibility = ["//visibility:public"])
             "@lowrisc_opentitan//hw/top_earlgrey:silicon_creator": "silicon",
         },
         files = {
-            "rom_ext_dice_x509_prod_slot_virtual_fpga_cw310.signed.bin": "cw310",
-            "rom_ext_dice_x509_prod_slot_virtual_fpga_cw340.signed.bin": "cw340",
-            "rom_ext_dice_x509_prod_slot_virtual_silicon_creator.signed.bin": "silicon",
-            "@provisioning_exts_extra//rom_ext_release_{}:rom_ext_dice_x509_prod_slot_virtual_fpga_cw310.signed.bin".format(sku): "cw310",
-            "@provisioning_exts_extra//rom_ext_release_{}:rom_ext_dice_x509_prod_slot_virtual_fpga_cw340.signed.bin".format(sku): "cw340",
-            "@provisioning_exts_extra//rom_ext_release_{}:rom_ext_dice_x509_prod_slot_virtual_silicon_creator.signed.bin".format(sku): "silicon",
+            "{}_{}_fpga_cw310.signed.bin".format(ROM_EXT_BINARY_PREFIX, sku): "cw310",
+            "{}_{}_fpga_cw340.signed.bin".format(ROM_EXT_BINARY_PREFIX, sku): "cw340",
+            "{}_{}_silicon_creator.signed.bin".format(ROM_EXT_BINARY_PREFIX, sku): "silicon",
+            "@provisioning_exts_extra//rom_ext_release_{}:{}_{}_fpga_cw310.signed.bin".format(
+                sku,
+                ROM_EXT_BINARY_PREFIX,
+                sku,
+            ): "cw310",
+            "@provisioning_exts_extra//rom_ext_release_{}:{}_{}_fpga_cw340.signed.bin".format(
+                sku,
+                ROM_EXT_BINARY_PREFIX,
+                sku,
+            ): "cw340",
+            "@provisioning_exts_extra//rom_ext_release_{}:{}_{}_silicon_creator.signed.bin".format(
+                sku,
+                ROM_EXT_BINARY_PREFIX,
+                sku,
+            ): "silicon",
         },
     )
     for (sku, cfg) in STANDARD_SKUS.items()

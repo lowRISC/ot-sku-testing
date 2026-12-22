@@ -3,18 +3,17 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@lowrisc_opentitan//rules:const.bzl", "CONST", "hex")
-load("@lowrisc_opentitan//rules:signing.bzl", "signature_test")
 load("@lowrisc_opentitan//rules:manifest.bzl", "manifest")
-load("@lowrisc_opentitan//rules:signing.bzl", "offline_presigning_artifacts", "offline_signature_attach")
+load("@lowrisc_opentitan//rules:ownership.bzl", "bin2c", "owner_block_binary")
+load("@lowrisc_opentitan//rules:signing.bzl", "offline_presigning_artifacts", "offline_signature_attach", "signature_test")
 load("@lowrisc_opentitan//rules/opentitan:defs.bzl", "opentitan_binary")
 load(
     "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext:defs.bzl",
     "ROM_EXT_VERSION",
 )
-load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
-load("@provisioning_exts//:downstream.bzl", "DOWNSTREAM")
-load("@lowrisc_opentitan//rules:ownership.bzl", "bin2c", "owner_block_binary")
 load("@provisioning_exts//:cfg.bzl", "EXT_EARLGREY_SKUS")
+load("@provisioning_exts//:downstream.bzl", "DOWNSTREAM")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("//:cfg.bzl", "STANDARD_SKUS")
 
 package(default_visibility = ["//visibility:public"])
@@ -85,36 +84,41 @@ ROM_EXT_BAZEL_FEATURES = [
     for sku in STANDARD_SKUS.keys()
 ]
 
-opentitan_binary(
-    name = "rom_ext_dice_x509_prod_slot_virtual",
-    exec_env = [
-        "@lowrisc_opentitan//hw/top_earlgrey:silicon_creator",
-        "@lowrisc_opentitan//hw/top_earlgrey:fpga_cw310",
-        "@lowrisc_opentitan//hw/top_earlgrey:fpga_cw340",
-    ],
-    extra_bazel_features = ROM_EXT_BAZEL_FEATURES,
-    linker_script = "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext:ld_slot_virtual",
-    linkopts = [
-        "$(location @lowrisc_opentitan//sw/device/silicon_creator/rom_ext:rom_ext_dice_x509)",
-        "$(location @lowrisc_opentitan//sw/device/lib/crt)",
-    ],
-    deps = [
-        # The owner C library is excluded from the real ROM_EXT,
-        # as chips maintain their ownership configuration in flash.
-        "@lowrisc_opentitan//sw/device/lib/crt",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib/ownership:isfb_null",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib/rescue:rescue_usbdfu",
-        "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext:rom_ext_dice_x509",
-        "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext/imm_section:main_section_dice_x509_slot_virtual",
-    ],
-)
+# We want to generate rom_ext targets which include the SKU inside the filename
+# as it makes it easier to spot the signatures generated manually.
+[
+    opentitan_binary(
+        name = "rom_ext_dice_x509_prod_slot_virtual_{}".format(sku),
+        exec_env = [
+            "@lowrisc_opentitan//hw/top_earlgrey:silicon_creator",
+            "@lowrisc_opentitan//hw/top_earlgrey:fpga_cw310",
+            "@lowrisc_opentitan//hw/top_earlgrey:fpga_cw340",
+        ],
+        extra_bazel_features = ROM_EXT_BAZEL_FEATURES,
+        linker_script = "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext:ld_slot_virtual",
+        linkopts = [
+            "$(location @lowrisc_opentitan//sw/device/silicon_creator/rom_ext:rom_ext_dice_x509)",
+            "$(location @lowrisc_opentitan//sw/device/lib/crt)",
+        ],
+        deps = [
+            # The owner C library is excluded from the real ROM_EXT,
+            # as chips maintain their ownership configuration in flash.
+            "@lowrisc_opentitan//sw/device/lib/crt",
+            "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+            "@lowrisc_opentitan//sw/device/silicon_creator/lib/ownership:isfb_null",
+            "@lowrisc_opentitan//sw/device/silicon_creator/lib/rescue:rescue_usbdfu",
+            "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext:rom_ext_dice_x509",
+            "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext/imm_section:main_section_dice_x509_slot_virtual",
+        ],
+    )
+    for sku in EXT_EARLGREY_SKUS.keys()
+]
 
 [
     offline_presigning_artifacts(
         name = "rom_ext_{}".format(sku),
         testonly = True,
-        srcs = [":rom_ext_dice_x509_prod_slot_virtual"],
+        srcs = [":rom_ext_dice_x509_prod_slot_virtual_{}".format(sku)],
         ecdsa_key = EXT_EARLGREY_SKUS[sku]["ecdsa_key"],
         manifest = ":manifest_open",
         spx_key = EXT_EARLGREY_SKUS[sku]["spx_key"],
