@@ -164,10 +164,10 @@ ROM_EXT_BAZEL_FEATURES = [
             "@provisioning_exts_extra//presign_rom_ext_{}:presigned".format(sku),
         ],
         ecdsa_signatures = [
-            "//open/signatures/rom_ext:ecdsa_signatures",
+            "//open/signatures/rom_ext:ecdsa_signatures_{}".format(sku),
         ],
         spx_signatures = [
-            "//open/signatures/rom_ext:spx_signatures",
+            "//open/signatures/rom_ext:spx_signatures_{}".format(sku),
         ],
         tags = ["manual"],
     )

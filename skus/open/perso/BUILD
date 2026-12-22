@@ -8,8 +8,8 @@ load(
     "offline_signature_attach",
     "signature_test",
 )
-load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("@provisioning_exts//:cfg.bzl", "EXT_EARLGREY_SKUS")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("//:cfg.bzl", "STANDARD_SKUS")
 
 package(default_visibility = ["//visibility:public"])
@@ -65,10 +65,16 @@ package(default_visibility = ["//visibility:public"])
             "@provisioning_exts_extra//presign_perso_{}:presigned".format(sku),
         ],
         ecdsa_signatures = [
-            "{}:ecdsa_signatures".format(EXT_EARLGREY_SKUS[sku]["signature_prefix"]),
+            "{}:ecdsa_signatures_{}".format(
+                EXT_EARLGREY_SKUS[sku]["signature_prefix"],
+                sku,
+            ),
         ],
         spx_signatures = [
-            "{}:spx_signatures".format(EXT_EARLGREY_SKUS[sku]["signature_prefix"]),
+            "{}:spx_signatures_{}".format(
+                EXT_EARLGREY_SKUS[sku]["signature_prefix"],
+                sku,
+            ),
         ],
         tags = ["manual"],
     )
