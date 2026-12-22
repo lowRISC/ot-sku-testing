@@ -2,8 +2,12 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("@lowrisc_opentitan//rules:signing.bzl", "offline_presigning_artifacts", "offline_signature_attach")
-load("@lowrisc_opentitan//rules:signing.bzl", "signature_test")
+load(
+    "@lowrisc_opentitan//rules:signing.bzl",
+    "offline_presigning_artifacts",
+    "offline_signature_attach",
+    "signature_test",
+)
 load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("@provisioning_exts//:cfg.bzl", "EXT_EARLGREY_SKUS")
 load("//:cfg.bzl", "STANDARD_SKUS")

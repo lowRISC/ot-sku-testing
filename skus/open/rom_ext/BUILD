@@ -19,8 +19,6 @@ load("//:cfg.bzl", "STANDARD_SKUS")
 
 package(default_visibility = ["//visibility:public"])
 
-SKU = "ot01"
-
 manifest(d = {
     "name": "manifest_open",
     "identifier": hex(CONST.ROM_EXT),
