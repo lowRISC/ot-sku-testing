@@ -158,6 +158,17 @@ EXT_EXEC_ENV_SILICON_ROM_EXT = {
     #    "@provisioning_exts//shared/exec_env:silicon_owner_gb_rom_ext": None,
 }
 
+def _validate_skus_otp(skus, otps):
+    """ Check that every SKU has an OTP and it is in otps. """
+    for (sku, sku_cfg) in skus.items():
+        sku_otp = sku_cfg.get("otp")
+        if not sku_cfg:
+            fail("{} does not define an OTP".format(sku))
+        if sku_otp not in otps.keys():
+            fail("OTP {} for SKU is not found in the OTPs list".format(sku_otp, sku))
+
+_validate_skus_otp(EXT_EARLGREY_SKUS, EXT_EARLGREY_OTP_CFGS)
+
 def print_skus(name):
     print_json_test(
         name = name,
