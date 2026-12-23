@@ -40,6 +40,16 @@ _ARCHIVES = {
             "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/rom_ext_release.tar.xz",
         },
     },
+    "fake_do_not_use": {
+        "presign_perso": {
+            "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/PRESIGN_RELEASE_OT-SKU-TEST-RELEASE-51229674839-RUN-1/presign_perso_fake_do_not_use.tar.xz",
+            "digest": "sha256:f201ae597a1c907f9348014854f99f56d3f7d1db51afdbb14bd4fe7852089d72",
+        },
+        "presign_rom_ext": {
+            "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/PRESIGN_RELEASE_OT-SKU-TEST-RELEASE-51229674839-RUN-1/presign_rom_ext_fake_do_not_use.tar.xz",
+            "digest": "sha256:a241c3cd100bbf7bfa546e71c3c8a53cc4cb27c359b8c4648f3d54dc0c8f13cc",
+        },
+    },
 }
 
 def _extra_impl(_mctx):
