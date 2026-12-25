@@ -272,7 +272,7 @@ otp_c_lib_and_personalized_images(
         ":otp_json_creator_sw_cfg",
         ":otp_json_owner_sw_cfg",
         ":alert_digest_cfg",
-        "@provisioning_exts//open/keys/root:root_keys",
+        "@provisioning_exts//open/keys/root/nuvoton_ot00:rootkeyotps",
     ],
 )
 

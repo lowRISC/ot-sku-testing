@@ -31,8 +31,8 @@ STANDARD_SKUS = {
             "ownership_libs": ["@provisioning_exts//open/rom_ext:owner"],
             "rom_ext": "@provisioning_exts//open/binaries/rom_ext:rom_ext_dice_x509_prod",
             "owner_fw": None,
-            "ecdsa_key": {"@provisioning_exts//open/keys/root:keyset": "ot00-earlgrey-a2-root-ecdsa-prod-0"},
-            "spx_key": {"@provisioning_exts//open/keys/root:spxset": "ot00-earlgrey-a2-root-slhdsa-prod-0"},
+            "ecdsa_key": {"@provisioning_exts//open/keys/root/nuvoton_ot00:rootkeysets_ECDSA": "ot00-earlgrey-a2-root-ecdsa-prod-0"},
+            "spx_key": {"@provisioning_exts//open/keys/root/nuvoton_ot00:rootkeysets_SPX": "ot00-earlgrey-a2-root-slhdsa-prod-0"},
             "orchestrator_cfg": "@provisioning_exts//open/orchestrator:ot01",
         },
         "staging_sku": {
@@ -62,8 +62,8 @@ STANDARD_SKUS = {
             "ownership_libs": ["//sw/device/silicon_creator/lib/ownership:test_owner"],
             "rom_ext": "@lowrisc_opentitan//sw/device/silicon_creator/rom_ext:rom_ext_dice_x509_slot_virtual",
             "owner_fw": "@lowrisc_opentitan//sw/device/silicon_owner/bare_metal:bare_metal_slot_b",
-            "ecdsa_key": {"@provisioning_exts//open/keys/root:keyset": "ot00-earlgrey-a2-root-ecdsa-prod-0"},
-            "spx_key": {"@provisioning_exts//open/keys/root:spxset": "ot00-earlgrey-a2-root-slhdsa-prod-0"},
+            "ecdsa_key": {"@provisioning_exts//open/keys/root/nuvoton_ot00:rootkeysets_ECDSA": "ot00-earlgrey-a2-root-ecdsa-prod-0"},
+            "spx_key": {"@provisioning_exts//open/keys/root/nuvoton_ot00:rootkeysets_SPX": "ot00-earlgrey-a2-root-slhdsa-prod-0"},
             # FIXME We need to create an emulation OTP configuration which is independent of ot01 and stable for testing.
             "orchestrator_cfg": "@provisioning_exts//open/orchestrator:ot01_emulation",
         },
