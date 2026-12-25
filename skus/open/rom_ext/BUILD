@@ -187,6 +187,9 @@ ROM_EXT_BAZEL_FEATURES = [
     for sku in STANDARD_SKUS.keys()
 ]
 
+# FIXME: This target references a single set of owner keys but we
+# may have more than one set. Need to find a way to specify a particular set of keys
+# from a top level config, similar to what is done for root keys.
 owner_block_binary(
     name = "owner_config_bin",
     src = "owner.json5",
