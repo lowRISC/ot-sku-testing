@@ -2,7 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("@lowrisc_opentitan//rules:signing.bzl", "keyset")
+load("//open/keys:defs.bzl", "make_keysets")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -15,28 +15,44 @@ filegroup(
     ),
 )
 
-keyset(
-    name = "keyset",
-    build_setting_default = "",
-    keys = {
-        "nuvoton-ot00-app-ecdsa-prod-0.pub.der": "nuvoton-ot00-app-ecdsa-prod-0",
-        "nuvoton-ot00-app-ecdsa-prod-1.pub.der": "nuvoton-ot00-app-ecdsa-prod-1",
-        "nuvoton-ot00-app-ecdsa-dev-0.pub.der": "nuvoton-ot00-app-ecdsa-dev-0",
+_ROT_KEYSETS = {
+    "ECDSA": {
+        "keytype": "ecdsa",
+        "profile": "nuvoton-ot00-app",
+        "tool": "@lowrisc_opentitan//signing:token",
+        "build_setting_default": "",
+        "keydata": [
+            {
+                "key": {"nuvoton-ot00-app-ecdsa-prod-0.pub.der": "nuvoton-ot00-app-ecdsa-prod-0"},
+            },
+            {
+                "key": {"nuvoton-ot00-app-ecdsa-prod-1.pub.der": "nuvoton-ot00-app-ecdsa-prod-1"},
+            },
+            {
+                "key": {"nuvoton-ot00-app-ecdsa-dev-0.pub.der": "nuvoton-ot00-app-ecdsa-dev-0"},
+            },
+        ],
     },
-    keytype = "ecdsa",
-    profile = "nuvoton-ot00-app",
-    tool = "@lowrisc_opentitan//signing:token",
-)
+    "SPX": {
+        "keytype": "slh-dsa",
+        "profile": "nuvoton-ot00-app",
+        "tool": "@lowrisc_opentitan//signing:token",
+        "build_setting_default": "",
+        "keydata": [
+            {
+                "key": {"nuvoton-ot00-app-slhdsa-prod-0.pub.der": "nuvoton-ot00-app-slhdsa-prod-0:domain=PreHashedSha256"},
+            },
+            {
+                "key": {"nuvoton-ot00-app-slhdsa-prod-1.pub.der": "nuvoton-ot00-app-slhdsa-prod-1:domain=PreHashedSha256"},
+            },
+            {
+                "key": {"nuvoton-ot00-app-slhdsa-dev-0.pub.der": "nuvoton-ot00-app-slhdsa-dev-0:domain=PreHashedSha256"},
+            },
+        ],
+    },
+}
 
-keyset(
-    name = "spxset",
-    build_setting_default = "",
-    keys = {
-        "nuvoton-ot00-app-slhdsa-prod-0.pub.der": "nuvoton-ot00-app-slhdsa-prod-0:domain=PreHashedSha256",
-        "nuvoton-ot00-app-slhdsa-prod-1.pub.der": "nuvoton-ot00-app-slhdsa-prod-1:domain=PreHashedSha256",
-        "nuvoton-ot00-app-slhdsa-dev-0.pub.der": "nuvoton-ot00-app-slhdsa-dev-0:domain=PreHashedSha256",
-    },
-    keytype = "slh-dsa",
-    profile = "nuvoton-ot00-app",
-    tool = "@lowrisc_opentitan//signing:token",
+make_keysets(
+    name = "ownerkeysets",
+    keyset_config_dict = _ROT_KEYSETS,
 )
