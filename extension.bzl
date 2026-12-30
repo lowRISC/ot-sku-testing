@@ -35,10 +35,12 @@ _ARCHIVES = {
         "digest": "sha256:ae7c51157495eb9602fcac9caada2e9e87580412173930855fe56e792665f9ad",
     },
     "perso_release": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/perso_release.tar.xz",
+        "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/FINAL_RELEASE_OT-SKU-TEST-RELEASE-52758002224-RUN-1/perso_release.tar.xz",
+        "digest": "sha256:6a7f1770cf0f9e77fc46cc73b31d102d2492c7c0fd5d772bb35350904aed2323",
     },
     "rom_ext_release": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/rom_ext_release.tar.xz",
+        "url": "https://github.com/lowRISC/ot-sku-testing/releases/download/FINAL_RELEASE_OT-SKU-TEST-RELEASE-52758002224-RUN-1/rom_ext_release.tar.xz",
+        "digest": "sha256:d700a8057ea5e1c4bebaa54c29512ba021371bda2e217444b2397bf308612893",
     },
 }
 
